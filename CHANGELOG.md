@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+- `server/lobby_server.py` (own server): at most 500 connections, a client that does not read is disconnected instead of
+  filling the memory, and odd numbers or too long lines no longer raise an error.
+
 ## 1.8.0 – 2026-11-04
 - **MULTIPLAYER ONLINE opens the online servers** (Cloudflare Worker, the same rooms as the web version and
   MultiHero Android 1.8.0): 4 servers (Asia Tenggara, Asia Timur, US, Eropa) with ping and players online, 3 public
