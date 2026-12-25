@@ -7,13 +7,13 @@
 <p align="center">
   <b>MultiHero 0.96</b> by <b>mhman</b> for <b>Windows and Linux</b> – the 2D multiplayer platform fighting game
   written in Blitz3D, running its original Blitz BASIC source through a Blitz → C++ transpiler and a lightweight
-  native runtime, with <b>real-time online multiplayer</b> on 4 online servers – together with Android and browser
-  players – and through Epic Online Services.
+  native runtime, with <b>real-time online multiplayer</b> on 4 online servers, together with Android and browser
+  players.
 </p>
 
 <p align="center">
   <img alt="platform" src="https://img.shields.io/badge/platform-Windows%20x64%20%7C%20Linux%20x64-0078D6">
-  <img alt="online" src="https://img.shields.io/badge/online-4%20servers%20%2B%20Epic%20Online%20Services-313131">
+  <img alt="online" src="https://img.shields.io/badge/online-4%20servers%2C%20rollback%20netcode-313131">
   <img alt="crossplay" src="https://img.shields.io/badge/crossplay-PC%20%E2%86%94%20Android%20%E2%86%94%20Web-3DDC84">
   <img alt="license" src="https://img.shields.io/badge/port%20code-MIT-yellow">
 </p>
@@ -21,6 +21,9 @@
 <p align="center">
   <img src="docs/screenshots/desktop-game.png" width="49%" alt="Adventure mode on the PC">
   <img src="docs/screenshots/desktop-lobby.png" width="49%" alt="Multiplayer online lobby">
+</p>
+<p align="center">
+  <img src="docs/screenshots/desktop-online.png" width="60%" alt="Online match, PC against a browser player">
 </p>
 
 ## Download and play
@@ -46,7 +49,10 @@ browser version: [richardyusan/multihero-web](https://github.com/richardyusan/mu
   Asia Timur, US, Eropa): public rooms, private rooms with a code, pick your fighter, host chooses lives and stage
   (picture grid), READY / START, every player's connection light and ping during the match, a notice when someone
   leaves (the CPU takes over). **Same rooms as the Android version and the web version** (browser, phone and PC in one
-  match). The **epic online** button switches to the Epic Online Services lobby (no Epic account needed).
+  match).
+- **Rollback netcode** – your own buttons react at once on a good connection, within 0.1 s on a slow one
+- **New fighters** – *Bayu*, an original pencak silat wind fighter, and 12 enemies you can play with **CHEATS → enemy
+  fighters** (or Options → use enemies), each with its own specials, throw and jutsu
 - **Up to 4 game pads** (Xbox, PlayStation, generic – anything SDL2 knows): every pad is its own player,
   also in the menus – local VS and Adventure with friends on one PC
 - Keyboard and mouse like the original; touch screens (Windows tablets) get the on-screen controls of the Android version
@@ -80,14 +86,15 @@ browser ([multihero-web](https://github.com/richardyusan/multihero-web)) players
 same match. Buttons at the bottom of the lobby:
 
 - **server** – Server 1–4 with ping and players online
-- **epic online** – the Epic Online Services lobby (PC and Android), **online servers** switches back
 - **name** – your name in the rooms; **enter room code** in the room list joins a friend's private room
 
 How it works: every machine runs the same deterministic game simulation (same random seed, stage and
-characters) and only the players' buttons travel – through the server (a relay, rooms by code) or over Epic's
-peer-to-peer network (lockstep with a small input delay chosen from the ping). The game is compiled with `-ffp-contract=off` so the float maths is identical
+characters) and only the players' buttons travel through the server (a relay, rooms by code). The game guesses what the
+others do until their buttons arrive and corrects itself when the guess was wrong (rollback, since 1.10; with an older
+version in the room it uses lockstep with a small input delay). Bayu and the enemy fighters can be picked when everybody
+in the room has 1.11.3 or newer. The game is compiled with `-ffp-contract=off` so the float maths is identical
 on PCs (x86-64) and phones (ARM64) – tested with an x86-64 and an ARM64 client: identical game state checksums
-for a whole match; a PC (Linux) and a browser (WebAssembly) played a whole match on the online servers without desync. Details: [docs/ONLINE.md](docs/ONLINE.md).
+for a whole match; a Windows, a Linux and a browser (WebAssembly) player in one match on the online servers: identical too. Details: [docs/ONLINE.md](docs/ONLINE.md).
 
 ## Building
 
@@ -97,27 +104,25 @@ Both versions are built on Linux (Ubuntu 24.04 / WSL); the Windows version is cr
 sudo apt install g++ g++-mingw-w64-x86-64 libsdl2-dev zip python3-pil
 # SDL2 for MinGW: SDL2-devel-2.30.x-mingw.tar.gz from https://github.com/libsdl-org/SDL/releases
 #   unpack and set SDL2_MINGW=/path/to/SDL2-2.30.x
-# Epic Online Services SDK (free, dev.epicgames.com): unpack the parts the build needs
-python3 tools/setup_eos.py EOS-SDK-<build>-Release-v1.19.x.zip       # -> third_party/eos/
-cp config/online.local.cfg.example config/online.local.cfg            # your EOS product / client ids
 # Mbed TLS (secure connection to the online servers), downloaded and checked:
 python3 tools/fetch_mbedtls.py                                        # -> third_party/mbedtls/
 # game data: copy the original MultiHero096 folder into ./game (not included, see game/README.md)
 
-./build_desktop.sh windows     # -> dist/MultiHero-1.8.0-windows-x64.zip
-./build_desktop.sh linux       # -> dist/MultiHero-1.8.0-linux-x64.tar.gz
+./build_desktop.sh windows     # -> dist/MultiHero-1.11.3-windows-x64.zip
+./build_desktop.sh linux       # -> dist/MultiHero-1.11.3-linux-x64.tar.gz
 ```
 
-`NO_EOS=1` builds without online play, `CODE_ONLY=1` only the program. The same source tree also builds the
+`CODE_ONLY=1` builds only the program. The same source tree also builds the
 Android APK (`build_android.sh`, see [BUILD.md](BUILD.md)) and the browser version (`build_web.sh`).
 
 | Path | Contents |
 |---|---|
-| `src/` | Original MultiHero 0.96 Blitz source; port additions: `online.bb`, `port.bb`, moves of four enemies, lines marked `;[android port]` |
-| `tools/` | `bb2cpp.py` transpiler, asset preparation, EOS setup |
+| `src/` | Original MultiHero 0.96 Blitz source; port additions: `online.bb`, `port.bb`, `bayu.bb`, `jutsu.bb`, moves of the enemies, lines marked `;[android port]` |
+| `port_assets/` | Graphics made for the port (Bayu, effects), drawn by `tools/mkbayu.py` and `tools/mkfx.py` |
+| `tools/` | `bb2cpp.py` transpiler, asset preparation, Mbed TLS download |
 | `runtime/` | Blitz 2D runtime; `desktop_main.cpp` = Windows/Linux backend (SDL2), also Android, web and test backends |
-| `runtime/net/` | Online layer: online servers (WebSocket + TLS client), Epic Online Services (lobby + P2P), lockstep netplay, VPS relay, offline demo |
-| `config/` | `online.cfg`; private `online.local.cfg` with the EOS credentials (not in git) |
+| `runtime/net/` | Online layer: online servers (WebSocket + TLS client), rollback and lockstep netplay, VPS relay, offline demo |
+| `config/` | `online.cfg` – address of the online servers |
 | `server/` | Optional lobby/relay server for a VPS |
 
 ## Credits
@@ -130,10 +135,9 @@ Android APK (`build_android.sh`, see [BUILD.md](BUILD.md)) and the browser versi
 ## License
 
 The porting code (`tools/`, `runtime/`, `android/`, `scripts/`, `server/`, `config/`, `src/online.bb`, `src/port.bb`,
-build files, docs) is released under the [MIT License](LICENSE). The original game source in `src/` belongs to its
+`src/bayu.bb`, `src/jutsu.bb`, `port_assets/`, build files, docs) is released under the [MIT License](LICENSE). The original game source in `src/` belongs to its
 author, **mhman**, and the characters used by the game belong to their respective owners. See [NOTICE.md](NOTICE.md).
 MultiHero is a non-commercial fan project and is not affiliated with any of those companies.
-The Epic Online Services SDK is not included; it is used under Epic's terms.
 
 ## Donation
 

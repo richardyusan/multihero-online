@@ -318,6 +318,17 @@ float plat_screen_aspect() {
   SDL_GetWindowSize(g_win, &w, &h);
   return h > 0 ? (float)w / h : 4.0f / 3.0f;
 }
+// for the size of the on-screen buttons on a touch screen (0 = unknown: a share of the height)
+float plat_screen_height_mm() {
+  int w = 0, h = 0;
+  float dpi = 0;
+  SDL_GetWindowSize(g_win, &w, &h);
+  int d = SDL_GetWindowDisplayIndex(g_win);
+  if (d < 0 || SDL_GetDisplayDPI(d, nullptr, nullptr, &dpi) != 0 || dpi < 50) return 0;
+  int ow = 0, oh = 0;
+  SDL_GetRendererOutputSize(g_ren, &ow, &oh);       // real pixels (high-dpi)
+  return (oh > 0 ? oh : h) * 25.4f / dpi;
+}
 bool plat_touch_overlay() { return g_touch_mode; }
 
 static void SDLCALL audio_cb(void *, Uint8 *stream, int len) {

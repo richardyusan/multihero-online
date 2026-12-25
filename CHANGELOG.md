@@ -1,6 +1,23 @@
 # Changelog
 
-## Unreleased
+## 1.11.3 – 2026-12-25
+Synced with MultiHero Android 1.11.3 (from 1.8.0). Details of every step: changelog of the
+[Android port](https://github.com/richardyusan/multihero-android/blob/main/CHANGELOG.md).
+- **Rollback netcode**: your own buttons work after 0-5 frames instead of 3-12. The game guesses what the others do
+  until their input arrives and corrects itself. Used when everybody in the room has 1.10 or newer (PC, Android,
+  browser), otherwise the old lockstep. The match screen shows the delay of your own buttons ("input N ms").
+- **New fighter BAYU** and **12 playable enemies** (CHEATS or Options), with their own rising attack, down + special, throw
+  and jutsu. Online they need 1.11.3 for everybody in the room.
+- **Epic Online Services removed**: the "epic online" button, `net_eos.cpp`, `tools/setup_eos.py`,
+  `tools/fetch_android_deps.py`, `config/online.local.cfg.example` and the EOS steps of the build scripts. The downloads
+  are half as big. Online play uses the online servers; an old `online.cfg` with `backend = eos` opens them too.
+- **Credits** screen, better last boss (Venom), Thug and Shredder.
+- Touch screens (Windows tablets): the new controls of the Android version, sized by the real size of the screen, Options >
+  button size.
+- Fixed: a player in slot 1 who left an online match took the control away from the others.
+- Fixed: "needs 1.11.3" in the fighter picker ran over the tiles next to it.
+- Tested: Windows build (in Wine), Linux build and browser in one match, on the live server and with artificial delay
+  (20-60 ms one way): identical game state on all three; a player whose program was closed is taken over by the CPU.
 - `server/lobby_server.py` (own server): at most 500 connections, a client that does not read is disconnected instead of
   filling the memory, and odd numbers or too long lines no longer raise an error.
 
