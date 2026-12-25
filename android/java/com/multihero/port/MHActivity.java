@@ -2,36 +2,47 @@
 package com.multihero.port;
 
 import android.app.NativeActivity;
+import android.content.Context;
+import android.net.wifi.WifiManager;
 import android.os.Build;
 import android.os.Bundle;
+import android.util.DisplayMetrics;
 import android.view.View;
 import android.view.WindowManager;
 
 /** NativeActivity with immersive full screen; the game itself runs in libmultihero.so. */
 public class MHActivity extends NativeActivity {
+    private WifiManager.WifiLock wifiLock;
+
     /**
-     * Epic Online Services: libEOSSDK.so must be loaded from Java (its JNI_OnLoad keeps the
-     * JavaVM) and EOSSDK.init(activity) must run before the game calls EOS_Initialize.
-     * Builds without the SDK, and ABIs without libEOSSDK.so (armeabi-v7a), simply skip this.
+     * Called by the native code when online play starts and ends. Keeps the Wi-Fi radio awake, so
+     * packets are not held back by power saving (Android 10+: low latency mode; it only works
+     * while the app is in the foreground with the screen on, and is released with the app).
      */
-    private static boolean eosLoaded;
-    static {
+    @SuppressWarnings("deprecation")
+    public synchronized void setLowLatency(boolean on) {
         try {
-            System.loadLibrary("EOSSDK");
-            eosLoaded = true;
+            if (wifiLock == null) {
+                if (!on) return;
+                WifiManager wm = (WifiManager) getApplicationContext().getSystemService(Context.WIFI_SERVICE);
+                if (wm == null) return;
+                wifiLock = wm.createWifiLock(Build.VERSION.SDK_INT >= 29
+                        ? WifiManager.WIFI_MODE_FULL_LOW_LATENCY : WifiManager.WIFI_MODE_FULL_HIGH_PERF, "multihero:online");
+                wifiLock.setReferenceCounted(false);
+            }
+            if (on) wifiLock.acquire(); else if (wifiLock.isHeld()) wifiLock.release();
         } catch (Throwable t) {
-            eosLoaded = false;
+            android.util.Log.w("MultiHero", "Wi-Fi lock failed", t);
         }
     }
 
-    private void initEos() {
-        if (!eosLoaded) return;
-        try {
-            Class.forName("com.epicgames.mobile.eossdk.EOSSDK")
-                    .getMethod("init", android.app.Activity.class).invoke(null, this);
-        } catch (Throwable t) {
-            android.util.Log.w("MultiHero", "EOS init failed", t);
-        }
+    /** Real pixels per inch, for touch buttons with the same size in millimetres on phones and tablets. */
+    @SuppressWarnings("deprecation")
+    public float screenDpi() {
+        DisplayMetrics m = new DisplayMetrics();
+        getWindowManager().getDefaultDisplay().getRealMetrics(m);
+        float dpi = (m.xdpi + m.ydpi) / 2, logical = m.densityDpi;
+        return dpi > logical * 0.6f && dpi < logical * 1.7f ? dpi : logical;   // some devices report nonsense
     }
 
     @Override
@@ -44,7 +55,6 @@ public class MHActivity extends NativeActivity {
             getWindow().setAttributes(lp);
         }
         super.onCreate(savedInstanceState);
-        initEos();
         hideSystemUi();
     }
 

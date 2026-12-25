@@ -114,6 +114,8 @@ static void gl_setup() {
   g_tex_w = g_tex_h = 0;
 }
 
+static float screen_dpi();
+static float g_height_mm = 0;
 static void egl_init(ANativeWindow *win) {
   if (g_dpy == EGL_NO_DISPLAY) {
     g_dpy = eglGetDisplay(EGL_DEFAULT_DISPLAY);
@@ -139,7 +141,12 @@ static void egl_init(ANativeWindow *win) {
   eglSwapInterval(g_dpy, 0);
   eglQuerySurface(g_dpy, g_surf, EGL_WIDTH, &g_win_w);
   eglQuerySurface(g_dpy, g_surf, EGL_HEIGHT, &g_win_h);
-  if (g_win_h > 0) g_aspect = (float)g_win_w / g_win_h;
+  if (g_win_h > 0) {
+    g_aspect = (float)g_win_w / g_win_h;
+    float dpi = screen_dpi();
+    g_height_mm = dpi > 0 ? g_win_h * 25.4f / dpi : 0;
+    LOG("window %d x %d, %.0f dpi, %.0f mm high", g_win_w, g_win_h, dpi, g_height_mm);
+  }
   if (!g_prog) gl_setup();
   g_has_window = true;
 }
@@ -409,10 +416,50 @@ void plat_log(const char *m) { LOG("%s", m); }
   _exit(0);
 }
 float plat_screen_aspect() { return g_aspect; }
+float plat_screen_height_mm() { return g_height_mm; }
 bool plat_touch_overlay() { return g_overlay; }
+
+// Wi-Fi low latency mode while the online lobby or a match is open (MHActivity.setLowLatency):
+// without it the phone's Wi-Fi sleeps between packets, which adds tens of ms at random
+extern void (*g_plat_low_latency)(bool on);      // net/net.cpp
+static void set_low_latency(bool on) {
+  JavaVM *vm = g_app->activity->vm;
+  JNIEnv *env = nullptr;
+  bool attached = false;
+  if (vm->GetEnv((void **)&env, JNI_VERSION_1_6) != JNI_OK) {
+    if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return;
+    attached = true;
+  }
+  jclass c = env->GetObjectClass(g_app->activity->clazz);      // clazz = the activity object
+  jmethodID m = env->GetMethodID(c, "setLowLatency", "(Z)V");
+  if (m) env->CallVoidMethod(g_app->activity->clazz, m, (jboolean)(on ? JNI_TRUE : JNI_FALSE));
+  if (env->ExceptionCheck()) env->ExceptionClear();
+  env->DeleteLocalRef(c);
+  if (attached) vm->DetachCurrentThread();
+}
+
+// MHActivity.screenDpi: the real pixels per inch
+static float screen_dpi() {
+  JavaVM *vm = g_app->activity->vm;
+  JNIEnv *env = nullptr;
+  bool attached = false;
+  float dpi = 0;
+  if (vm->GetEnv((void **)&env, JNI_VERSION_1_6) != JNI_OK) {
+    if (vm->AttachCurrentThread(&env, nullptr) != JNI_OK) return 0;
+    attached = true;
+  }
+  jclass c = env->GetObjectClass(g_app->activity->clazz);
+  jmethodID m = env->GetMethodID(c, "screenDpi", "()F");
+  if (m) dpi = env->CallFloatMethod(g_app->activity->clazz, m);
+  if (env->ExceptionCheck()) { env->ExceptionClear(); dpi = 0; }
+  env->DeleteLocalRef(c);
+  if (attached) vm->DetachCurrentThread();
+  return dpi;
+}
 
 void android_main(android_app *app) {
   g_app = app;
+  g_plat_low_latency = set_low_latency;
   app->onAppCmd = on_cmd;
   app->onInputEvent = on_input;
   const char *dd = app->activity->internalDataPath;
