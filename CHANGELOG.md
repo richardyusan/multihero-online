@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.11.4 – 2026-12-25
+Same changes as MultiHero Android 1.11.4.
+- **BLOCK works for every enemy fighter.** Pig, alien, foot clan, red horns, bowser, thief and turtle could not block at all:
+  the button started an attack or did nothing. They now hold their guard like the normal characters.
+- **BLOCK + left / right is a dodge** for every enemy fighter instead of an attack.
+- Fixed: the **JUTSU** button did not work for alien, foot clan and bowser.
+- CPU opponents in VS use both too. The enemies you meet in Adventure are unchanged.
+- Online: Bayu and the enemy fighters need 1.11.4 for everybody in the room. The normal characters still play together
+  with older versions.
+
 ## 1.11.3 – 2026-12-25
 Synced with MultiHero Android 1.11.3 (from 1.8.0). Details of every step: changelog of the
 [Android port](https://github.com/richardyusan/multihero-android/blob/main/CHANGELOG.md).
