@@ -92,7 +92,7 @@ How it works: every machine runs the same deterministic game simulation (same ra
 characters) and only the players' buttons travel through the server (a relay, rooms by code). The game guesses what the
 others do until their buttons arrive and corrects itself when the guess was wrong (rollback, since 1.10; with an older
 version in the room it uses lockstep with a small input delay). Bayu and the enemy fighters can be picked when everybody
-in the room has 1.11.4 or newer. The game is compiled with `-ffp-contract=off` so the float maths is identical
+in the room has 1.11.5 or newer. The game is compiled with `-ffp-contract=off` so the float maths is identical
 on PCs (x86-64) and phones (ARM64) – tested with an x86-64 and an ARM64 client: identical game state checksums
 for a whole match; a Windows, a Linux and a browser (WebAssembly) player in one match on the online servers: identical too. Details: [docs/ONLINE.md](docs/ONLINE.md).
 
@@ -108,8 +108,8 @@ sudo apt install g++ g++-mingw-w64-x86-64 libsdl2-dev zip python3-pil
 python3 tools/fetch_mbedtls.py                                        # -> third_party/mbedtls/
 # game data: copy the original MultiHero096 folder into ./game (not included, see game/README.md)
 
-./build_desktop.sh windows     # -> dist/MultiHero-1.11.4-windows-x64.zip
-./build_desktop.sh linux       # -> dist/MultiHero-1.11.4-linux-x64.tar.gz
+./build_desktop.sh windows     # -> dist/MultiHero-1.11.5-windows-x64.zip
+./build_desktop.sh linux       # -> dist/MultiHero-1.11.5-linux-x64.tar.gz
 ```
 
 `CODE_ONLY=1` builds only the program. The same source tree also builds the

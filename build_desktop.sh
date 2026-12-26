@@ -13,7 +13,7 @@ set -e
 HERE="$(cd "$(dirname "$0")" && pwd)"
 TARGET="${1:-linux}"
 GAME_DIR="${2:-$HERE/game}"
-VERSION="${VERSION:-1.11.4}"
+VERSION="${VERSION:-1.11.5}"
 SDL2_MINGW="${SDL2_MINGW:-/opt/sdl2-mingw/SDL2-2.30.9}"
 [ -n "$CODE_ONLY" ] || [ -f "$GAME_DIR/maps.dat" ] || { echo "Game data not found in '$GAME_DIR' (see game/README.md)"; exit 1; }
 
@@ -102,7 +102,7 @@ Game pads: every pad is its own player (first pad used = player 1, second = play
 A attack, B jump, X special, Y block, LB/RB throw, Start = OK, Back = Esc.
 
 MULTIPLAYER ONLINE: rooms on 4 online servers, together with the web version and Android.
-Bayu and the enemy fighters can be picked online when everybody in the room has 1.11.4 or newer.
+Bayu and the enemy fighters can be picked online when everybody in the room has 1.11.5 or newer.
 Saves and settings: $( [ "$TARGET" = windows ] && echo "%APPDATA%\\MultiHero" || echo "~/.local/share/MultiHero" )
 (create an empty file portable.txt next to the program to keep them in ./save instead)
 EOF
